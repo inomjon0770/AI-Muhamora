@@ -1,5 +1,5 @@
 // Screens for every role: profile/settings, news, eMaktab connection, robot control, Pro.
-import { state, save, t, L, esc, fmtDate, toast, openModal, askAI, LANG_NAME, num, initials, setLang, setTheme, LANGS, resetState, saveText, native, apiUrl, robotScreenUrl, STATIC_SITE } from './core.js';
+import { state, save, t, L, esc, fmtDate, toast, openModal, askAI, LANG_NAME, num, initials, setLang, setTheme, LANGS, resetState, saveText, native, apiUrl, robotScreenUrl, robotScreenHref, STATIC_SITE } from './core.js';
 import { icon } from './icons.js';
 import { mascot, robotFace } from './mascot.js';
 import { PORTFOLIO, SUBJECTS } from './data.js';
@@ -234,7 +234,7 @@ export function robot(el) {
       </div>
       <div class="pair-help">
         <p class="muted">${esc(t('robot.how'))}</p>
-        <div class="btn-row"><button class="btn btn-outline btn-sm" id="newCode">${icon('refresh', 's')} ${esc(t('robot.newCode'))}</button>${code ? `<a class="btn btn-soft btn-sm" href="${esc(robotScreenUrl(code))}" target="_blank" rel="noopener">${icon('monitor', 's')} ${esc(t('robot.openScreen'))}</a>` : ''}</div>
+        <div class="btn-row"><button class="btn btn-outline btn-sm" id="newCode">${icon('refresh', 's')} ${esc(t('robot.newCode'))}</button>${code ? `<a class="btn btn-soft btn-sm" href="${esc(robotScreenHref(code))}"${native ? '' : ' target="_blank" rel="noopener"'}>${icon('monitor', 's')} ${esc(t('robot.openScreen'))}</a>` : ''}</div>
         ${code ? `<code class="url">${esc(robotScreenUrl(code))}</code>` : ''}
       </div>
       <div class="r-status" id="rStatus"></div>

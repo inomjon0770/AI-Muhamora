@@ -1,6 +1,6 @@
 // Service worker: app shell works offline; API calls always go to the network.
 // Paths are relative to this file, so the same worker runs on the server (/) and on GitHub Pages (/AI-Muhamora/).
-const CACHE = 'sa-v8';
+const CACHE = 'sa-v9';
 const SHELL = [
   './', 'app.html', 'robot.html', 'css/base.css', 'css/app.css', 'css/landing.css', 'css/robot.css',
   'js/app.js', 'js/core.js', 'js/i18n.js', 'js/icons.js', 'js/mascot.js', 'js/data.js', 'js/records.js', 'js/ui.js',

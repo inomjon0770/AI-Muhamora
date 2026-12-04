@@ -64,6 +64,9 @@ export const robotScreenBase = () => (STANDALONE ? native.getServer() : location
 export const robotScreenUrl = (code) => (STATIC_SITE
   ? new URL(`robot.html?code=${encodeURIComponent(code)}`, location.href).href
   : `${robotScreenBase()}/robot?code=${encodeURIComponent(code)}`);
+// the "open screen" button: inside the APK the screen opens in the app itself (its own copy of the
+// page, talking to the server), elsewhere the server's page in a new tab
+export const robotScreenHref = (code) => (STANDALONE ? `/robot?code=${encodeURIComponent(code)}` : robotScreenUrl(code));
 export function copyText(text) {
   if (native) { native.copy(String(text)); return; }
   const fallback = () => {

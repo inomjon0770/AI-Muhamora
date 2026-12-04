@@ -1,5 +1,5 @@
 // Robot screen: runs in the robot's display browser. Receives commands over SSE, speaks, shows a face.
-import { state, t, esc, setLang, LANGS, STATIC_SITE } from './core.js';
+import { state, t, esc, setLang, LANGS, STATIC_SITE, apiUrl, native } from './core.js';
 import { robotFace, logoMark } from './mascot.js';
 import { say, splitSpeech, stopVoice, unlockAudio } from './voice.js';
 
@@ -103,37 +103,48 @@ const enqueue = (cmd) => {
 
 function connect() {
   es?.close();
-  es = new EventSource(`/api/robot/${code}/stream`);
+  es = new EventSource(apiUrl(`/api/robot/${code}/stream`));
   es.onopen = () => { connected = true; chrome(); beat(); };
   es.onerror = () => { connected = false; chrome(); };
   es.onmessage = (e) => { try { const cmd = JSON.parse(e.data); if (cmd.type !== 'hello') enqueue(cmd); } catch { /* ignore */ } };
 }
 function beat() {
   if (STATIC_SITE) return;
-  fetch(`/api/robot/${code}/heartbeat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ speaking, mood }) }).catch(() => {});
+  fetch(apiUrl(`/api/robot/${code}/heartbeat`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ speaking, mood }) }).catch(() => {});
 }
 setInterval(beat, 10_000);
 
 // ---------- voice question on the robot itself ----------
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) $('askBtn').hidden = true;
+const nativeMic = !!native?.listen; // inside the APK the app listens itself (no Google pop-up)
+if (!SR && !nativeMic) $('askBtn').hidden = true;
 let rec = null;
+async function ask(said) {
+  $('askBtn').classList.remove('rec'); setFace('happy');
+  if (!said.trim()) { setText(''); return; }
+  try { // the answer comes back through the stream (and is spoken there)
+    const r = await fetch(apiUrl(`/api/robot/${code}/ask`), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: said, lang: state.lang }) });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); setText(esc(d.message || t('ai.err.generic'))); setFace('sad'); }
+  } catch { setText(esc(t('rs.offline'))); setFace('sad'); }
+}
 $('askBtn').addEventListener('click', () => {
-  if (rec) { rec.stop(); return; }
   if (STATIC_SITE) { setText(`<small>${esc(t('rs.staticD'))}</small>`); return; } // no server to answer here
+  if (nativeMic) {
+    if ($('askBtn').classList.contains('rec')) { native.stopListening?.(); return; }
+    stopSpeaking();
+    $('askBtn').classList.add('rec'); setFace('happy', 'listening'); setText(`<div class="q">${esc(t('rs.listening'))}</div>`);
+    window.__saSpeechPartial = (said) => setText(`<div class="q">❓ ${esc(said)}</div>`);
+    window.__saSpeech = (said) => { window.__saSpeech = window.__saSpeechPartial = null; if (said) setText(`<div class="q">❓ ${esc(said)}</div>`); ask(said || ''); };
+    native.listen(SPEECH_LANG[state.lang]);
+    return;
+  }
+  if (rec) { rec.stop(); return; }
   stopSpeaking();
   rec = new SR(); rec.lang = SPEECH_LANG[state.lang]; rec.interimResults = true;
   let said = '';
   $('askBtn').classList.add('rec'); setFace('happy', 'listening'); setText(`<div class="q">${esc(t('rs.listening'))}</div>`);
   rec.onresult = (e) => { said = [...e.results].map((r) => r[0].transcript).join(' '); setText(`<div class="q">❓ ${esc(said)}</div>`); };
-  rec.onend = async () => {
-    $('askBtn').classList.remove('rec'); rec = null; setFace('happy');
-    if (!said.trim()) { setText(''); return; }
-    try { // the answer comes back through the stream (and is spoken there)
-      const r = await fetch(`/api/robot/${code}/ask`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: said, lang: state.lang }) });
-      if (!r.ok) { const d = await r.json().catch(() => ({})); setText(esc(d.message || t('ai.err.generic'))); setFace('sad'); }
-    } catch { setText(esc(t('rs.offline'))); setFace('sad'); }
-  };
+  rec.onend = () => { rec = null; ask(said); };
   rec.onerror = () => { $('askBtn').classList.remove('rec'); setFace('happy'); };
   rec.start();
 });
