@@ -235,10 +235,14 @@ export async function speak(text, btn = null) {
   if (speakingBtn) { const was = speakingBtn; speakingBtn = null; stopVoice(); speakBtn(was, null); if (was === btn) return; }
   speakingBtn = btn;
   speakBtn(btn, 'busy');
-  const r = await say(plain(text).slice(0, 6000), state.lang, { onStart: () => speakBtn(btn, 'on') });
+  const r = await say(plain(text).slice(0, 6000), state.lang, {
+    onStart: () => speakBtn(btn, 'on'),
+    onDevice: () => { if (!deviceNoted) { deviceNoted = true; toast(t('ai.voiceDevice'), 'volume'); } },
+  });
   if (speakingBtn === btn) { speakingBtn = null; speakBtn(btn, null); }
   if (!r.ok) toast(t('ai.noTts'), 'volume');
 }
+let deviceNoted = false; // tell once per visit why the voice sounds different
 export async function sendToRobot(text, type = 'say') {
   if (!state.robotCode) { toast(t('robot.notPaired'), 'robot'); return false; }
   try {

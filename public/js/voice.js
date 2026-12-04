@@ -19,7 +19,9 @@ window.__saVoice = (id, res) => {
   else w.fail(new Error(res?.message || 'Voice failed'));
 };
 
-export function splitSpeech(text, first = 140, rest = 900) {
+// The free voice quota is small (about 10 requests a day per model), so chunks are big: most
+// answers take one or two requests. The first chunk stays short enough to start in a few seconds.
+export function splitSpeech(text, first = 220, rest = 1400) {
   const sentences = String(text).replace(/\s+/g, ' ').match(/[^.!?…]+[.!?…]*["»”)]*\s*/g) || [String(text)];
   const out = [];
   const max = (i) => (i === 0 ? first : rest); // limit for chunk number i
@@ -77,23 +79,37 @@ function play(url, my) {
 }
 
 // ---------- the device's own voice (fallback) ----------
-function deviceVoice(lang) {
-  const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
-  const want = SPEECH_LANG[lang].slice(0, 2);
-  return voices.find((v) => v.lang?.toLowerCase().startsWith(want))
-    || (lang === 'uz' ? voices.find((v) => v.lang?.toLowerCase().startsWith('tr')) : null) || null;
-}
-function deviceSpeak(chunks, lang, my, onChunk, offset) {
-  if (native?.speak) { onChunk?.(offset); native.speak(chunks.join(' ').slice(0, 3900), SPEECH_LANG[lang]); return Promise.resolve(true); }
-  if (!window.speechSynthesis) return Promise.resolve(false);
+// Browsers load their voice list late, and phones almost never have an Uzbek voice: a request for
+// "uz-UZ" with no such voice is simply silent on many phones. So wait for the list, then take the
+// closest voice there is (Turkish reads Latin Uzbek reasonably), and at worst any voice at all.
+function deviceVoices() {
   return new Promise((resolve) => {
-    const voice = deviceVoice(lang);
+    const now = speechSynthesis.getVoices();
+    if (now.length) { resolve(now); return; }
+    const done = () => { clearTimeout(timer); resolve(speechSynthesis.getVoices()); };
+    const timer = setTimeout(done, 1500);
+    speechSynthesis.addEventListener?.('voiceschanged', done, { once: true });
+  });
+}
+function deviceVoice(voices, lang) {
+  const by = (code) => voices.find((v) => (v.lang || '').toLowerCase().replace('_', '-').startsWith(code));
+  return by(SPEECH_LANG[lang].slice(0, 2))
+    || (lang === 'uz' ? by('tr') || by('az') || by('kk') : null)
+    || voices.find((v) => v.default) || voices[0] || null;
+}
+async function deviceSpeak(chunks, lang, my, onChunk, offset) {
+  if (native?.speak) { onChunk?.(offset); native.speak(chunks.join(' ').slice(0, 3900), SPEECH_LANG[lang]); return true; }
+  if (!window.speechSynthesis) return false;
+  const voice = deviceVoice(await deviceVoices(), lang);
+  if (my !== token) return true;
+  return new Promise((resolve) => {
     let i = 0;
     const next = () => {
       if (my !== token || i >= chunks.length) { resolve(true); return; }
       onChunk?.(offset + i);
       const u = new SpeechSynthesisUtterance(chunks[i++]);
-      u.lang = SPEECH_LANG[lang]; if (voice) u.voice = voice; u.rate = 0.98;
+      if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = SPEECH_LANG[lang];
+      u.rate = 0.98;
       u.onend = next; u.onerror = next;
       speechSynthesis.speak(u);
     };
@@ -107,7 +123,7 @@ function deviceSpeak(chunks, lang, my, onChunk, offset) {
  * hooks.onChunk(i, chunks) fires as each chunk starts; hooks.onStart() when sound begins.
  * Returns { ok, device } — device: true when the fallback voice was used.
  */
-export async function say(text, lang = 'uz', { onChunk, onStart } = {}) {
+export async function say(text, lang = 'uz', { onChunk, onStart, onDevice } = {}) {
   stopVoice();
   // still inside the tap: Safari only lets an audio element play later if it played during a tap
   if (!audio) unlockAudio();
@@ -121,7 +137,7 @@ export async function say(text, lang = 'uz', { onChunk, onStart } = {}) {
     let url;
     try { url = await next; } catch {
       if (my !== token) return { ok: true };
-      begin();
+      begin(); onDevice?.();
       const ok = await deviceSpeak(chunks.slice(i), lang, my, (k) => onChunk?.(k, chunks), i);
       return { ok, device: true };
     }
@@ -131,7 +147,7 @@ export async function say(text, lang = 'uz', { onChunk, onStart } = {}) {
     onChunk?.(i, chunks);
     const ok = await play(url, my);
     if (my !== token) return { ok: true };
-    if (!ok) { const r = await deviceSpeak(chunks.slice(i), lang, my, (k) => onChunk?.(k, chunks), i); return { ok: r, device: true }; }
+    if (!ok) { onDevice?.(); const r = await deviceSpeak(chunks.slice(i), lang, my, (k) => onChunk?.(k, chunks), i); return { ok: r, device: true }; }
   }
   return { ok: true };
 }

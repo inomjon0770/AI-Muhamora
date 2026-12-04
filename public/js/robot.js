@@ -42,7 +42,7 @@ function chrome() {
 async function speak(text, lang = state.lang, { onSentence } = {}) {
   if (!text) return;
   speaking = true; setFace('think'); beat(); // thinking face while the voice is prepared
-  await say(splitSpeech(text, 140, 420), lang, {
+  await say(splitSpeech(text, 220, 700), lang, {
     onStart: () => { if (speaking) setFace('talk', 'speaking'); },
     onChunk: (i, list) => onSentence?.(i, list),
   });

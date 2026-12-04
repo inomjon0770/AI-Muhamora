@@ -139,6 +139,14 @@ const TTS_VOICE = 'Charon';
 // instruction aloud (English) or add long pauses (Uzbek, Russian). The language is detected itself.
 const ttsCache = new Map(); // "lang|text" -> wav Buffer (most recent last)
 let ttsModelAt = 0; // index of the last model that worked
+// The free tier allows about 10 voice requests a day per model. A model that answered 429 is
+// skipped until Google says it resets (RetryInfo), so no one waits ~6 s for a known "no".
+const ttsBlockedUntil = new Map();
+const retryMs = (data) => {
+  const d = (data.error?.details || []).find((x) => x.retryDelay)?.retryDelay;
+  const s = d ? parseFloat(d) : NaN;
+  return Number.isFinite(s) ? Math.min(s * 1000, 6 * 3600_000) : 10 * 60_000;
+};
 
 function wavFromPcm(pcm, rate = 24000) {
   const h = Buffer.alloc(44);
@@ -159,6 +167,10 @@ async function speakGemini(text, lang) {
   let last = null;
   for (let k = 0; k < TTS_MODELS.length; k++) {
     const i = (ttsModelAt + k) % TTS_MODELS.length;
+    if ((ttsBlockedUntil.get(TTS_MODELS[i]) || 0) > Date.now()) {
+      last ||= new HttpError(429, 'RATE_LIMIT', 'Voice quota used up for today');
+      continue;
+    }
     let r, data;
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODELS[i]}:generateContent`, {
@@ -170,6 +182,7 @@ async function speakGemini(text, lang) {
     if (!part) {
       const message = data.error?.message || (r.ok ? 'No audio' : r.statusText);
       console.warn(`  Voice ${TTS_MODELS[i]}: ${r.status} ${String(message).slice(0, 100)}`);
+      if (r.status === 429) ttsBlockedUntil.set(TTS_MODELS[i], Date.now() + retryMs(data));
       last = new HttpError(r.status === 429 ? 429 : 502, r.status === 429 ? 'RATE_LIMIT' : 'TTS_ERROR', message);
       continue;
     }

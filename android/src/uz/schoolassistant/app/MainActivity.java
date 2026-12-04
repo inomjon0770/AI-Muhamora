@@ -107,6 +107,7 @@ public class MainActivity extends Activity {
         }
         int r = tts.setLanguage(Locale.forLanguageTag(lang == null || lang.isEmpty() ? "uz-UZ" : lang));
         if (r < 0 && lang != null && lang.startsWith("uz")) r = tts.setLanguage(Locale.forLanguageTag("tr")); // a Turkish voice reads Latin Uzbek reasonably
+        if (r < 0) r = tts.setLanguage(Locale.getDefault()); // better any voice than silence
         if (r < 0) { Toast.makeText(this, R.string.no_tts, Toast.LENGTH_LONG).show(); return; }
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "school-ai");
     }
@@ -470,6 +471,22 @@ public class MainActivity extends Activity {
     private static final String[] TTS_MODELS = {"gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"};
     private static final String TTS_VOICE = "Charon";
     private int ttsModelAt = 0;
+    // the free tier allows ~10 voice requests a day per model: a model that answered 429 is skipped
+    // until Google says it resets, so nobody waits for a known "no"
+    private final long[] ttsBlockedUntil = new long[TTS_MODELS.length];
+
+    private static long retryMs(JSONObject data) {
+        JSONObject err = data.optJSONObject("error");
+        JSONArray details = err != null ? err.optJSONArray("details") : null;
+        if (details != null) for (int i = 0; i < details.length(); i++) {
+            JSONObject d = details.optJSONObject(i);
+            String delay = d != null ? d.optString("retryDelay", "") : "";
+            if (!delay.isEmpty()) {
+                try { return Math.min((long) (Double.parseDouble(delay.replace("s", "")) * 1000), 6 * 3600_000L); } catch (NumberFormatException ignored) { }
+            }
+        }
+        return 10 * 60_000L;
+    }
 
     // the text goes in as it is: a style instruction in front of it gets read aloud or adds long pauses
 
@@ -502,6 +519,7 @@ public class MainActivity extends Activity {
             String lastMsg = "Voice failed";
             for (int k = 0; k < TTS_MODELS.length; k++) {
                 int i = (ttsModelAt + k) % TTS_MODELS.length;
+                if (ttsBlockedUntil[i] > System.currentTimeMillis()) { lastMsg = "Voice quota used up for today"; continue; }
                 HttpURLConnection c = null;
                 try {
                     c = (HttpURLConnection) URI.create("https://generativelanguage.googleapis.com/v1beta/models/" + TTS_MODELS[i] + ":generateContent").toURL().openConnection();
@@ -545,6 +563,7 @@ public class MainActivity extends Activity {
                     }
                     JSONObject err = data.optJSONObject("error");
                     lastMsg = err != null ? err.optString("message", "HTTP " + code) : "HTTP " + code;
+                    if (code == 429) ttsBlockedUntil[i] = System.currentTimeMillis() + retryMs(data);
                 } catch (UnknownHostException e) {
                     return res.put("ok", false).put("message", "offline");
                 } catch (IOException e) {
