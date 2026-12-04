@@ -190,14 +190,19 @@ export function aiPage(el, params) {
   // voice input
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const mic = el.querySelector('#micBtn');
-  const nativeMic = !SR && native?.listen;
+  const nativeMic = !!native?.listen; // the APK listens itself: WebView's own recogniser doesn't work
   if (!SR && !nativeMic) mic.hidden = true;
   mic.addEventListener('click', () => {
-    if (nativeMic) { // Android APK: the system speech dialog, result comes back via window.__saSpeech
+    if (nativeMic) { // Android APK: heard inside the app, words appear in the box as they are spoken
+      if (mic.classList.contains('rec')) { native.stopListening?.(); return; } // second tap: done talking
+      stopVoice();
       mic.classList.add('rec');
-      window.__saSpeech = (text) => {
-        window.__saSpeech = null; mic.classList.remove('rec');
-        if (text && el.isConnected) { input.value = text; autosize(); send(); }
+      window.__saSpeechPartial = (text) => { if (el.isConnected) { input.value = text; autosize(); } };
+      window.__saSpeech = (text, err) => {
+        window.__saSpeech = window.__saSpeechPartial = null; mic.classList.remove('rec');
+        if (!el.isConnected) return;
+        if (text) { input.value = text; autosize(); send(); }
+        else if (err && err !== 5) toast(t('ai.voiceErr'), 'mic'); // 5 = stopped by us
       };
       native.listen(SPEECH_LANG[state.lang]);
       return;
@@ -216,7 +221,7 @@ export function aiPage(el, params) {
   if (q) { history.replaceState(null, '', '#/ai'); state.activeChat = null; activeChat(); drawMsgs(); send(q); }
   // stopVoice uses window.speechSynthesis?. (Android WebView has none): an error here would break
   // every later page change, because render() runs this cleanup first
-  return () => { ls.off(); recog?.stop(); speakingBtn = null; stopVoice(); };
+  return () => { ls.off(); recog?.stop(); if (mic.classList.contains('rec')) native?.stopListening?.(); speakingBtn = null; stopVoice(); };
 }
 
 // text for the voice: no markdown, no emoji, table rows read as phrases

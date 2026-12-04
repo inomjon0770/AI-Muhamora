@@ -16,7 +16,11 @@ import android.os.Environment;
 import android.print.PrintAttributes;
 import android.print.PrintManager;
 import android.provider.MediaStore;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -75,6 +79,9 @@ public class MainActivity extends Activity {
     private static final String KEY_ROUTE = "ai-route";
     private static final int REQ_FILE = 1;
     private static final int REQ_SPEECH = 2;
+    private static final int REQ_MIC = 3;
+    private SpeechRecognizer recognizer;
+    private String listenLang = "";
     private static final int THINKING_BUDGET = 1024;
     private static final Map<String, String> PAGES = new HashMap<>();
     static {
@@ -651,20 +658,83 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void listen(String lang) {
-            runOnUiThread(() -> {
-                Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                if (lang != null && !lang.isEmpty()) i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
-                i.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.speak_now));
-                try {
-                    startActivityForResult(i, REQ_SPEECH);
-                } catch (ActivityNotFoundException e) {
-                    Toast.makeText(MainActivity.this, R.string.no_speech, Toast.LENGTH_LONG).show();
-                    web.evaluateJavascript("window.__saSpeech && window.__saSpeech('')", null);
+        public void listen(String lang) { runOnUiThread(() -> listenNow(lang)); }
+
+        @JavascriptInterface
+        public void stopListening() { runOnUiThread(() -> { if (recognizer != null) recognizer.stopListening(); }); }
+    }
+
+    // ---------- voice questions, heard inside the app ----------
+    // SpeechRecognizer listens without leaving the app: no Google pop-up, and the words appear in
+    // the question box as they are spoken (window.__saSpeechPartial), then the final text goes to
+    // window.__saSpeech(text, error). The system dialog is kept only for phones without a recogniser.
+    private void js(String code) { if (!isDestroyed()) web.evaluateJavascript(code, null); }
+
+    private void listenNow(String lang) {
+        listenLang = lang == null ? "" : lang;
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) { listenDialog(listenLang); return; }
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_MIC);
+            return; // continues in onRequestPermissionsResult
+        }
+        if (recognizer == null) {
+            recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            recognizer.setRecognitionListener(new RecognitionListener() {
+                @Override public void onReadyForSpeech(Bundle b) { }
+                @Override public void onBeginningOfSpeech() { }
+                @Override public void onRmsChanged(float v) { }
+                @Override public void onBufferReceived(byte[] b) { }
+                @Override public void onEndOfSpeech() { }
+                @Override public void onEvent(int type, Bundle b) { }
+                @Override public void onPartialResults(Bundle r) {
+                    String t = firstResult(r);
+                    if (!t.isEmpty()) js("window.__saSpeechPartial && window.__saSpeechPartial(" + JSONObject.quote(t) + ")");
+                }
+                @Override public void onResults(Bundle r) {
+                    js("window.__saSpeech && window.__saSpeech(" + JSONObject.quote(firstResult(r)) + ",0)");
+                }
+                @Override public void onError(int error) {
+                    // 12/13: this language isn't available in the in-app recogniser: try the system dialog
+                    if (error == 12 || error == 13) { listenDialog(listenLang); return; }
+                    js("window.__saSpeech && window.__saSpeech(''," + error + ")");
                 }
             });
         }
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        if (!listenLang.isEmpty()) i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, listenLang);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        recognizer.startListening(i);
+    }
+
+    private static String firstResult(Bundle r) {
+        ArrayList<String> list = r == null ? null : r.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return list != null && !list.isEmpty() && list.get(0) != null ? list.get(0) : "";
+    }
+
+    private void listenDialog(String lang) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        if (lang != null && !lang.isEmpty()) i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.speak_now));
+        try {
+            startActivityForResult(i, REQ_SPEECH);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.no_speech, Toast.LENGTH_LONG).show();
+            js("window.__saSpeech && window.__saSpeech('',-1)");
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] perms, int[] results) {
+        if (req == REQ_MIC) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) listenNow(listenLang);
+            else js("window.__saSpeech && window.__saSpeech('',9)"); // 9 = no microphone permission
+            return;
+        }
+        super.onRequestPermissionsResult(req, perms, results);
     }
 
     private boolean writeDownload(String name, byte[] bytes, String mime) {
@@ -722,6 +792,7 @@ public class MainActivity extends Activity {
         if (serverDialog != null) serverDialog.dismiss();
         ai.shutdownNow();
         if (tts != null) tts.shutdown();
+        if (recognizer != null) recognizer.destroy();
         web.destroy();
         super.onDestroy();
     }
