@@ -182,6 +182,7 @@ const en = {
 
   // robot screen
   'rs.tap': 'Tap to start', 'rs.tapD': 'One tap lets the robot speak', 'rs.code': 'Pairing code', 'rs.waiting': 'Enter this code in the app → Robot',
+  'rs.static': 'Robot needs the server', 'rs.staticD': 'This is the GitHub Pages copy. The robot screen works with the server: run npm start on the computer, then open http://computer-IP:3000/robot on the robot’s tablet.',
   'rs.connected': 'Connected', 'rs.offline': 'No connection — retrying…', 'rs.ask': 'Ask me', 'rs.listening': 'Listening…', 'rs.halt': 'Stopped',
   'rs.moving': 'Moving: {dir}', 'rs.lineOn': 'Following the line', 'rs.lineOff': 'Line following off', 'rs.goto': 'Going to room {room}',
   'rs.fullscreen': 'Full screen', 'rs.lecture': 'Lecture', 'rs.change': 'Change code',
@@ -391,6 +392,7 @@ const uz = {
   'pro.try': 'Pro ni sinash (demo)', 'pro.active': 'Pro ni oʻchirish', 'pro.note': 'Demo rejim: toʻlov olinmaydi.', 'pro.on': 'Pro yoqildi', 'pro.off': 'Pro oʻchirildi',
 
   'rs.tap': 'Boshlash uchun bosing', 'rs.tapD': 'Bir marta bosish robotga gapirishga ruxsat beradi', 'rs.code': 'Ulanish kodi', 'rs.waiting': 'Bu kodni ilovada kiriting → Robot',
+  'rs.static': 'Robot uchun server kerak', 'rs.staticD': 'Bu GitHub Pages nusxasi. Robot ekrani server bilan ishlaydi: kompyuterda npm start ni ishga tushiring, soʻng robot planshetida http://kompyuter-IP:3000/robot manzilini oching.',
   'rs.connected': 'Ulangan', 'rs.offline': 'Aloqa yoʻq — qayta ulanmoqda…', 'rs.ask': 'Savol bering', 'rs.listening': 'Tinglayapman…', 'rs.halt': 'Toʻxtadi',
   'rs.moving': 'Harakat: {dir}', 'rs.lineOn': 'Chiziq boʻylab yurmoqda', 'rs.lineOff': 'Chiziq rejimi oʻchiq', 'rs.goto': '{room}-xonaga ketyapman',
   'rs.fullscreen': 'Toʻliq ekran', 'rs.lecture': 'Maʼruza', 'rs.change': 'Kodni almashtirish',
@@ -599,6 +601,7 @@ const ru = {
   'pro.try': 'Попробовать Pro (демо)', 'pro.active': 'Выключить Pro', 'pro.note': 'Демо-режим: оплата не взимается.', 'pro.on': 'Pro включён', 'pro.off': 'Pro выключен',
 
   'rs.tap': 'Нажмите, чтобы начать', 'rs.tapD': 'Одно нажатие разрешает роботу говорить', 'rs.code': 'Код подключения', 'rs.waiting': 'Введите этот код в приложении → Робот',
+  'rs.static': 'Роботу нужен сервер', 'rs.staticD': 'Это копия на GitHub Pages. Экран робота работает с сервером: запустите npm start на компьютере и откройте http://IP-компьютера:3000/robot на планшете робота.',
   'rs.connected': 'Подключено', 'rs.offline': 'Нет связи — переподключение…', 'rs.ask': 'Спроси меня', 'rs.listening': 'Слушаю…', 'rs.halt': 'Остановлен',
   'rs.moving': 'Движение: {dir}', 'rs.lineOn': 'Еду по линии', 'rs.lineOff': 'Режим линии выключен', 'rs.goto': 'Еду в кабинет {room}',
   'rs.fullscreen': 'Во весь экран', 'rs.lecture': 'Лекция', 'rs.change': 'Сменить код',

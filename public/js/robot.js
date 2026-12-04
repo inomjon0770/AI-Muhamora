@@ -1,5 +1,5 @@
 // Robot screen: runs in the robot's display browser. Receives commands over SSE, speaks, shows a face.
-import { state, t, esc, setLang, LANGS } from './core.js';
+import { state, t, esc, setLang, LANGS, STATIC_SITE } from './core.js';
 import { robotFace, logoMark } from './mascot.js';
 import { say, splitSpeech, stopVoice, unlockAudio } from './voice.js';
 
@@ -30,7 +30,8 @@ function chrome() {
   document.documentElement.lang = state.lang;
   $('brand').innerHTML = `${logoMark(30)} School Assistant Mini`;
   $('status').className = `rs-status ${connected ? 'on' : ''}`;
-  $('status').innerHTML = `<span class="dotc"></span>${esc(connected ? t('rs.connected') : t('rs.offline'))}`;
+  $('status').innerHTML = `<span class="dotc"></span>${esc(STATIC_SITE ? t('rs.static') : connected ? t('rs.connected') : t('rs.offline'))}`;
+  if (STATIC_SITE) setText(`<small>${esc(t('rs.staticD'))}</small>`);
   $('codeBox').innerHTML = `<span>${esc(t('rs.code'))}</span><b>${code}</b><span class="faint">${esc(t('rs.waiting'))}</span>`;
   $('askBtn').innerHTML = `🎤 ${esc(t('rs.ask'))}`;
   $('langBtn').textContent = state.lang.toUpperCase();
@@ -108,6 +109,7 @@ function connect() {
   es.onmessage = (e) => { try { const cmd = JSON.parse(e.data); if (cmd.type !== 'hello') enqueue(cmd); } catch { /* ignore */ } };
 }
 function beat() {
+  if (STATIC_SITE) return;
   fetch(`/api/robot/${code}/heartbeat`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ speaking, mood }) }).catch(() => {});
 }
 setInterval(beat, 10_000);
@@ -118,6 +120,7 @@ if (!SR) $('askBtn').hidden = true;
 let rec = null;
 $('askBtn').addEventListener('click', () => {
   if (rec) { rec.stop(); return; }
+  if (STATIC_SITE) { setText(`<small>${esc(t('rs.staticD'))}</small>`); return; } // no server to answer here
   stopSpeaking();
   rec = new SR(); rec.lang = SPEECH_LANG[state.lang]; rec.interimResults = true;
   let said = '';
@@ -128,7 +131,7 @@ $('askBtn').addEventListener('click', () => {
     if (!said.trim()) { setText(''); return; }
     try { // the answer comes back through the stream (and is spoken there)
       const r = await fetch(`/api/robot/${code}/ask`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: said, lang: state.lang }) });
-      if (!r.ok) { const d = await r.json().catch(() => ({})); setText(esc(d.message || 'Error')); setFace('sad'); }
+      if (!r.ok) { const d = await r.json().catch(() => ({})); setText(esc(d.message || t('ai.err.generic'))); setFace('sad'); }
     } catch { setText(esc(t('rs.offline'))); setFace('sad'); }
   };
   rec.onerror = () => { $('askBtn').classList.remove('rec'); setFace('happy'); };
@@ -152,4 +155,4 @@ window.speechSynthesis?.addEventListener?.('voiceschanged', () => {});
 
 setFace('happy');
 chrome();
-connect();
+if (!STATIC_SITE) connect(); // GitHub Pages has no server to connect to: the screen says so instead
