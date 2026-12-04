@@ -92,7 +92,7 @@ function shell() {
   app.innerHTML = `
   <div class="shell">
     <aside class="side" id="side">
-      <a class="brand" href="/" title="${esc(t('nav.website'))}">${logoMark(36)}<span><b>School Assistant</b><small>AI · ${esc(t('brand.tag'))}</small></span></a>
+      <a class="brand" href="./" title="${esc(t('nav.website'))}">${logoMark(36)}<span><b>School Assistant</b><small>AI · ${esc(t('brand.tag'))}</small></span></a>
       <div class="side-school"><span class="school-dot">M</span><span><b>Mehr maktabi</b><small>${esc(t('role.' + role))}</small></span></div>
       <nav class="side-nav" aria-label="${esc(t('nav.main'))}">${main.map((r) => navItem(r)).join('')}</nav>
       <div class="side-label">${esc(t('nav.more'))}</div>

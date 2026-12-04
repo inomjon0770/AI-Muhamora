@@ -1,5 +1,5 @@
 // Screens for every role: profile/settings, news, eMaktab connection, robot control, Pro.
-import { state, save, t, L, esc, fmtDate, toast, openModal, askAI, LANG_NAME, num, initials, setLang, setTheme, LANGS, resetState, saveText, native, apiUrl, robotScreenBase } from './core.js';
+import { state, save, t, L, esc, fmtDate, toast, openModal, askAI, LANG_NAME, num, initials, setLang, setTheme, LANGS, resetState, saveText, native, apiUrl, robotScreenUrl, STATIC_SITE } from './core.js';
 import { icon } from './icons.js';
 import { mascot, robotFace } from './mascot.js';
 import { PORTFOLIO, SUBJECTS } from './data.js';
@@ -38,7 +38,7 @@ export function profile(el) {
       <div class="set-row"><span><b>${esc(t('settings.notif'))}</b><small>${esc(t('settings.notifD'))}</small></span><span class="switch"><input type="checkbox" id="notifT" ${state.notif ? 'checked' : ''} aria-label="${esc(t('settings.notif'))}"><i></i></span></div>
       <a class="set-row link-row" href="#/emaktab"><span><b>eMaktab</b><small>${esc(t('settings.emaktabD'))}</small></span>${icon('chevR', 's')}</a>
       <a class="set-row link-row" href="#/robot"><span><b>${esc(t('nav.robot'))}</b><small>${state.robotCode ? `${esc(t('robot.code'))}: ${esc(state.robotCode)}` : esc(t('robot.notPaired'))}</small></span>${icon('chevR', 's')}</a>
-      <a class="set-row link-row" href="/"><span><b>${esc(t('nav.website'))}</b><small>${esc(t('settings.siteD'))}</small></span>${icon('external', 's')}</a>
+      <a class="set-row link-row" href="./"><span><b>${esc(t('nav.website'))}</b><small>${esc(t('settings.siteD'))}</small></span>${icon('external', 's')}</a>
       ${native ? `<a class="set-row link-row" href="#/profile" id="serverBtn"><span><b>${esc(t('settings.server'))}</b><small>${esc(native.getServer())}</small></span>${icon('chevR', 's')}</a>` : ''}
       <div class="set-actions"><button class="btn btn-ghost btn-sm" id="logoutBtn">${icon('logout', 's')} ${esc(t('settings.logout'))}</button><button class="btn btn-ghost btn-sm txt-bad" id="resetBtn">${icon('refresh', 's')} ${esc(t('settings.reset'))}</button></div>
     </section>
@@ -181,7 +181,7 @@ export function emaktab(el) {
   </section>`;
 
   const apiStatus = el.querySelector('#apiStatus'); // write to this node only: the user may have left the page
-  fetch('/api/emaktab/status').then((r) => r.json()).then((d) => {
+  (STATIC_SITE ? Promise.resolve({ officialApi: false }) : fetch('/api/emaktab/status').then((r) => r.json())).then((d) => {
     apiStatus.innerHTML = d.officialApi
       ? `<span class="badge badge-good">${icon('check', 's')} ${esc(t('emaktab.apiOn'))}</span>`
       : `<span class="badge badge-warn">${icon('clock', 's')} ${esc(t('emaktab.apiOff'))}</span><p class="faint small-note">${esc(t('emaktab.apiHow'))}</p>`;
@@ -234,8 +234,8 @@ export function robot(el) {
       </div>
       <div class="pair-help">
         <p class="muted">${esc(t('robot.how'))}</p>
-        <div class="btn-row"><button class="btn btn-outline btn-sm" id="newCode">${icon('refresh', 's')} ${esc(t('robot.newCode'))}</button>${code ? `<a class="btn btn-soft btn-sm" href="${esc(robotScreenBase())}/robot?code=${encodeURIComponent(code)}" target="_blank" rel="noopener">${icon('monitor', 's')} ${esc(t('robot.openScreen'))}</a>` : ''}</div>
-        ${code ? `<code class="url">${esc(robotScreenBase())}/robot?code=${esc(code)}</code>` : ''}
+        <div class="btn-row"><button class="btn btn-outline btn-sm" id="newCode">${icon('refresh', 's')} ${esc(t('robot.newCode'))}</button>${code ? `<a class="btn btn-soft btn-sm" href="${esc(robotScreenUrl(code))}" target="_blank" rel="noopener">${icon('monitor', 's')} ${esc(t('robot.openScreen'))}</a>` : ''}</div>
+        ${code ? `<code class="url">${esc(robotScreenUrl(code))}</code>` : ''}
       </div>
       <div class="r-status" id="rStatus"></div>
     </section>

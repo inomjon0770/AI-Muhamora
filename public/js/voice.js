@@ -2,7 +2,7 @@
 // straight from the phone in the Android app (SAAndroid.voice). Long text is spoken in chunks: the
 // first one is short so the voice starts quickly, and the next chunk is fetched while one plays.
 // If the voice service can't be reached, the device's own voice takes over.
-import { native } from './core.js';
+import { native, STATIC_SITE } from './core.js';
 
 const SPEECH_LANG = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
 const cache = new Map(); // "lang|text" -> Promise<audio url>
@@ -48,6 +48,8 @@ function fetchVoice(text, lang) {
       waits.set(id, { ok, fail, timer: setTimeout(() => { waits.delete(id); fail(new Error('Voice timeout')); }, 60_000) });
       native.voice(text, lang, id);
     });
+  } else if (STATIC_SITE) {
+    p = Promise.reject(new Error('No voice server on GitHub Pages')); // the device voice takes over
   } else {
     p = fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang }) })
       .then((r) => { if (!r.ok) throw new Error('Voice ' + r.status); return r.blob(); })

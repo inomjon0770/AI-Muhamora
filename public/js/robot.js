@@ -11,7 +11,7 @@ const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let code = (params.get('code') || localStorage.getItem('sa-robot-code') || '').toUpperCase();
 if (!/^[A-Z0-9]{4,8}$/.test(code)) code = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => abc[x % abc.length]).join('');
 localStorage.setItem('sa-robot-code', code);
-history.replaceState(null, '', `/robot?code=${code}`);
+history.replaceState(null, '', `?code=${code}`); // keeps the page's own path (/robot or robot.html)
 if (params.get('lang') && ['uz', 'ru', 'en'].includes(params.get('lang'))) state.lang = params.get('lang');
 
 let mood = 'happy', speaking = false, es = null, connected = false, bannerTimer = null;

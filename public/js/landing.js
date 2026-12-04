@@ -73,7 +73,7 @@ function drawChat() {
     ? `<div class="cd-msg me">${esc(m.content)}</div>`
     : `<div class="cd-msg bot ${m.error ? 'err' : ''}">${m.error ? `${icon('alert', 's')} ${esc(m.content)}` : `<div class="md">${md(m.content)}</div>`}</div>`).join('')
     + (chat.busy ? '<div class="cd-typing"><span class="dots"><i></i><i></i><i></i></span></div>' : '')
-    + (started && !chat.busy && chat.msgs.length >= 4 ? `<a class="cd-more" href="/app#/ai">${esc(t('l.ai.more'))} →</a>` : '');
+    + (started && !chat.busy && chat.msgs.length >= 4 ? `<a class="cd-more" href="app.html#/ai">${esc(t('l.ai.more'))} →</a>` : '');
   $('#cdForm button').disabled = chat.busy;
   const body = $('#cdBody');
   body.scrollTop = body.scrollHeight;
@@ -162,7 +162,7 @@ addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = 
 $('#installBtn').addEventListener('click', async () => {
   if (deferred) { deferred.prompt(); await deferred.userChoice; deferred = null; return; }
   if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { $('#iosHint').hidden = false; return; }
-  location.href = '/app';
+  location.href = 'app.html';
 });
 
 // reveal on scroll

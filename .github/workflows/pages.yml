@@ -1,8 +1,11 @@
-name: Deploy static site to GitHub Pages
+# Publishes public/ to GitHub Pages: https://<user>.github.io/<repo>/
+# One-time setup on GitHub: Settings -> Pages -> Source: "GitHub Actions".
+# Pages has no server, so the AI, Muhomor's voice and the robot link only work on the Node server (or the APK).
+name: GitHub Pages
 
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,24 +14,20 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   deploy:
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
-          path: './public'
-      - name: Deploy to GitHub Pages
-        id: deployment
+          path: public
+      - id: deployment
         uses: actions/deploy-pages@v4

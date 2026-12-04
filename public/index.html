@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#f6f5f3">
   <meta name="description" content="School Assistant AI — intelligent school platform with the Muhomor AI mentor, eMaktab integration, gamified learning and a robot assistant.">
   <title>School Assistant AI — Muhomor bilan aqlli maktab</title>
-  <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/icons/icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap&subset=cyrillic" rel="stylesheet" media="print" onload="this.media='all'">
@@ -17,20 +17,20 @@
       if (th === 'system') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = th; if (s.lang) document.documentElement.lang = s.lang; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/landing.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
   <header class="nav" id="nav">
     <div class="wrap nav-in">
-      <a class="logo" href="/" id="logo"></a>
+      <a class="logo" href="./" id="logo"></a>
       <nav class="nav-links" aria-label="Sections">
         <a href="#features" data-i18n="l.nav.features"></a><a href="#learn" data-i18n="l.nav.learn"></a><a href="#ai" data-i18n="l.nav.ai"></a><a href="#robot" data-i18n="l.nav.robot"></a><a href="#security" data-i18n="l.nav.security"></a>
       </nav>
       <div class="nav-actions">
         <div class="segmented lang-seg" id="langSeg" role="group" aria-label="Language"></div>
         <button class="icon-btn" id="themeBtn" aria-label="Theme"></button>
-        <a class="btn btn-primary btn-sm" href="/app"><span data-i18n="l.open"></span></a>
+        <a class="btn btn-primary btn-sm" href="app.html"><span data-i18n="l.open"></span></a>
       </div>
     </div>
   </header>
@@ -44,7 +44,7 @@
           <h1 data-i18n-html="l.hero.title"></h1>
           <p class="lead" data-i18n="l.hero.sub"></p>
           <div class="hero-cta">
-            <a class="btn btn-primary btn-lg" href="/app"><span data-i18n="l.open"></span> →</a>
+            <a class="btn btn-primary btn-lg" href="app.html"><span data-i18n="l.open"></span> →</a>
             <a class="btn btn-outline btn-lg" href="#features" data-i18n="l.hero.cta2"></a>
           </div>
           <p class="trust" data-i18n="l.hero.trust"></p>
@@ -111,7 +111,7 @@
           <h2 data-i18n="l.ai.title"></h2>
           <p class="lead" data-i18n="l.ai.sub"></p>
           <ul class="checks"><li data-i18n="l.ai.b1"></li><li data-i18n="l.ai.b2"></li><li data-i18n="l.ai.b3"></li><li data-i18n="l.ai.b4"></li></ul>
-          <a class="btn btn-ink btn-lg" href="/app#/ai"><span data-i18n="search.ask"></span> →</a>
+          <a class="btn btn-ink btn-lg" href="app.html#/ai"><span data-i18n="search.ask"></span> →</a>
         </div>
       </div>
     </section>
@@ -137,7 +137,7 @@
             <div class="r-item"><b data-i18n="l.r.3"></b><small data-i18n="l.r.3d"></small></div>
             <div class="r-item"><b data-i18n="l.r.4"></b><small data-i18n="l.r.4d"></small></div>
           </div>
-          <a class="btn btn-primary btn-lg" href="/robot" target="_blank" rel="noopener"><span data-i18n="robot.openScreen"></span> →</a>
+          <a class="btn btn-primary btn-lg" href="robot.html" target="_blank" rel="noopener"><span data-i18n="robot.openScreen"></span> →</a>
         </div>
         <div class="robot-illus reveal" id="robotIllus"></div>
       </div>
@@ -181,7 +181,7 @@
             <h2 data-i18n="l.cta.title"></h2>
             <p data-i18n="l.cta.sub"></p>
             <div class="hero-cta">
-              <a class="btn btn-primary btn-lg" href="/app"><span data-i18n="l.open"></span> →</a>
+              <a class="btn btn-primary btn-lg" href="app.html"><span data-i18n="l.open"></span> →</a>
               <button class="btn btn-lg cta-install" id="installBtn" data-i18n="l.install"></button>
             </div>
             <p class="ios-hint" id="iosHint" hidden data-i18n="l.installIos"></p>
@@ -194,6 +194,6 @@
 
   <footer class="footer"><div class="wrap foot-in"><span id="footLogo"></span><span class="muted" data-i18n="l.foot"></span><span class="faint">© 2026</span></div></footer>
 
-  <script type="module" src="/js/landing.js"></script>
+  <script type="module" src="js/landing.js"></script>
 </body>
 </html>

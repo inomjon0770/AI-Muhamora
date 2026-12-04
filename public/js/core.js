@@ -55,10 +55,15 @@ export function listeners() {
 // window.SAAndroid for those. In a browser the normal web APIs are used.
 export const native = window.SAAndroid || null;
 export const STANDALONE = !!(native && native.isStandalone && native.isStandalone());
+// the copy on GitHub Pages: plain files, no server, so no AI, voice or robot link
+export const STATIC_SITE = !native && /\.github\.io$/i.test(location.hostname);
 // The robot link (live screen, command queue) always lives on the school server; in the
 // standalone APK the pages come from the phone, so robot calls go to the server's address.
 export const apiUrl = (p) => (STANDALONE && p.startsWith('/api/robot') ? native.getServer() + p : p);
 export const robotScreenBase = () => (STANDALONE ? native.getServer() : location.origin);
+export const robotScreenUrl = (code) => (STATIC_SITE
+  ? new URL(`robot.html?code=${encodeURIComponent(code)}`, location.href).href
+  : `${robotScreenBase()}/robot?code=${encodeURIComponent(code)}`);
 export function copyText(text) {
   if (native) { native.copy(String(text)); return; }
   const fallback = () => {
@@ -224,6 +229,7 @@ async function httpChat(payload) {
   }
 }
 export async function askAI({ messages, system, json = false, temperature }) {
+  if (STATIC_SITE) throw new AIError('STATIC', t('ai.err.static'));
   const payload = { messages, system, json, temperature };
   const { status, data } = STANDALONE ? await nativeChat(payload) : await httpChat(payload);
   if (status === 0) throw new AIError('OFFLINE', t('ai.err.offline'));
@@ -243,5 +249,5 @@ export const LANG_NAME = { uz: "Uzbek (Latin script, use oʻ and gʻ)", ru: 'Rus
 // ---------- PWA ----------
 export function registerSW() {
   if (native) return; // the APK already has every file on the phone
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
