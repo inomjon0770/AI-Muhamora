@@ -278,8 +278,16 @@ public class MainActivity extends Activity {
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
             Uri u = req.getUrl();
             if (HOST.equals(u.getHost())) return false;
+            // the robot screen, wherever its link points (the school server, an old copied address):
+            // shown inside the app from its own copy of the page, which talks to the server itself
+            String p = u.getPath() == null ? "" : u.getPath();
+            if (p.equals("/robot") || p.endsWith("/robot.html")) {
+                String q = u.getEncodedQuery();
+                view.loadUrl(ORIGIN + "/robot" + (q == null ? "" : "?" + q));
+                return true;
+            }
             try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
-            return true; // other sites (and the robot screen page) open in the browser
+            return true; // other sites open in the browser
         }
 
         @Override
