@@ -1,0 +1,14 @@
+{
+  "name": "school-assistant-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "School Assistant AI — website, mobile app (PWA) and robot screen with the Muhomor mascot",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node scripts/check-i18n.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

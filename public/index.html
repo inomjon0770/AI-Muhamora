@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f5f3">
+  <meta name="description" content="School Assistant AI — intelligent school platform with the Muhomor AI mentor, eMaktab integration, gamified learning and a robot assistant.">
+  <title>School Assistant AI — Muhomor bilan aqlli maktab</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap&subset=cyrillic" rel="stylesheet" media="print" onload="this.media='all'">
+  <script>
+    try { var s = JSON.parse(localStorage.getItem('sa-state-v2') || '{}'); var th = s.theme || 'system';
+      if (th === 'system') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = th; if (s.lang) document.documentElement.lang = s.lang; } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="wrap nav-in">
+      <a class="logo" href="/" id="logo"></a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#features" data-i18n="l.nav.features"></a><a href="#learn" data-i18n="l.nav.learn"></a><a href="#ai" data-i18n="l.nav.ai"></a><a href="#robot" data-i18n="l.nav.robot"></a><a href="#security" data-i18n="l.nav.security"></a>
+      </nav>
+      <div class="nav-actions">
+        <div class="segmented lang-seg" id="langSeg" role="group" aria-label="Language"></div>
+        <button class="icon-btn" id="themeBtn" aria-label="Theme"></button>
+        <a class="btn btn-primary btn-sm" href="/app"><span data-i18n="l.open"></span></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy reveal">
+          <span class="pill"><span class="live"></span><span data-i18n="l.hero.kicker"></span></span>
+          <h1 data-i18n-html="l.hero.title"></h1>
+          <p class="lead" data-i18n="l.hero.sub"></p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="/app"><span data-i18n="l.open"></span> →</a>
+            <a class="btn btn-outline btn-lg" href="#features" data-i18n="l.hero.cta2"></a>
+          </div>
+          <p class="trust" data-i18n="l.hero.trust"></p>
+        </div>
+        <div class="hero-visual reveal">
+          <div class="blob"></div>
+          <div class="phone" id="phone"></div>
+          <div class="hero-mascot" data-mascot="happy:220"></div>
+          <div class="float-chip c1"><span class="fc-ic red">🔥</span><span><b data-i18n="l.chip.streak"></b><small>+20 XP</small></span></div>
+          <div class="float-chip c2"><span class="grade g5 sm">5</span><span><b data-i18n="l.chip.grade"></b><small>08:30</small></span></div>
+          <div class="float-chip c3"><span class="fc-ic ink">✦</span><span><b data-i18n="l.chip.ai"></b><small>Muhomor AI</small></span></div>
+        </div>
+      </div>
+      <div class="wrap stats-band reveal">
+        <div><b>3</b><span data-i18n="l.stat.1"></span></div>
+        <div><b>3</b><span data-i18n="l.stat.2"></span></div>
+        <div><b>24/7</b><span data-i18n="l.stat.3"></span></div>
+        <div><b>eMaktab</b><span data-i18n="l.stat.4"></span></div>
+      </div>
+    </section>
+
+    <!-- FEATURES BY ROLE -->
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="sec-head reveal"><span class="kicker" data-i18n="l.f.kicker"></span><h2 data-i18n="l.f.title"></h2></div>
+        <div class="role-tabs reveal" role="tablist" id="roleTabs">
+          <button role="tab" class="active" data-r="s" data-i18n="role.student"></button>
+          <button role="tab" data-r="t" data-i18n="role.teacher"></button>
+          <button role="tab" data-r="a" data-i18n="role.admin"></button>
+        </div>
+        <div class="feature-grid reveal" id="featureGrid"></div>
+      </div>
+    </section>
+
+    <!-- GAMIFIED -->
+    <section class="section dark" id="learn">
+      <div class="wrap split">
+        <div class="reveal">
+          <span class="kicker" data-i18n="l.g.kicker"></span>
+          <h2 data-i18n="l.g.title"></h2>
+          <p class="lead" data-i18n="l.g.sub"></p>
+          <div class="g-grid">
+            <div class="g-item"><span class="g-ic">🔥</span><b data-i18n="l.g.1"></b><small data-i18n="l.g.1d"></small></div>
+            <div class="g-item"><span class="g-ic">⚡</span><b data-i18n="l.g.2"></b><small data-i18n="l.g.2d"></small></div>
+            <div class="g-item"><span class="g-ic">🏆</span><b data-i18n="l.g.3"></b><small data-i18n="l.g.3d"></small></div>
+            <div class="g-item"><span class="g-ic">🎯</span><b data-i18n="l.g.4"></b><small data-i18n="l.g.4d"></small></div>
+          </div>
+        </div>
+        <div class="path-demo reveal" aria-hidden="true">
+          <div class="pd-node done">✓</div><div class="pd-node done s1">✓</div>
+          <div class="pd-node cur"><span class="pd-pop" data-i18n="learn.start"></span>★</div>
+          <div class="pd-node s1">🔒</div><div class="pd-node">🏆</div>
+          <div class="pd-mascot" data-mascot="celebrate:150"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI -->
+    <section class="section" id="ai">
+      <div class="wrap split rev">
+        <div class="chat-demo reveal" id="chatDemo"></div>
+        <div class="reveal">
+          <span class="kicker" data-i18n="l.ai.kicker"></span>
+          <h2 data-i18n="l.ai.title"></h2>
+          <p class="lead" data-i18n="l.ai.sub"></p>
+          <ul class="checks"><li data-i18n="l.ai.b1"></li><li data-i18n="l.ai.b2"></li><li data-i18n="l.ai.b3"></li><li data-i18n="l.ai.b4"></li></ul>
+          <a class="btn btn-ink btn-lg" href="/app#/ai"><span data-i18n="search.ask"></span> →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- MASCOT -->
+    <section class="section soft">
+      <div class="wrap">
+        <div class="sec-head center reveal"><span class="kicker" data-i18n="l.m.kicker"></span><h2 data-i18n="l.m.title"></h2><p class="lead" data-i18n="l.m.sub"></p></div>
+        <div class="moods-row reveal" id="moodsRow"></div>
+      </div>
+    </section>
+
+    <!-- ROBOT -->
+    <section class="section dark" id="robot">
+      <div class="wrap split">
+        <div class="reveal">
+          <span class="kicker" data-i18n="l.r.kicker"></span>
+          <h2 data-i18n="l.r.title"></h2>
+          <p class="lead" data-i18n="l.r.sub"></p>
+          <div class="r-grid">
+            <div class="r-item"><b data-i18n="l.r.1"></b><small data-i18n="l.r.1d"></small></div>
+            <div class="r-item"><b data-i18n="l.r.2"></b><small data-i18n="l.r.2d"></small></div>
+            <div class="r-item"><b data-i18n="l.r.3"></b><small data-i18n="l.r.3d"></small></div>
+            <div class="r-item"><b data-i18n="l.r.4"></b><small data-i18n="l.r.4d"></small></div>
+          </div>
+          <a class="btn btn-primary btn-lg" href="/robot" target="_blank" rel="noopener"><span data-i18n="robot.openScreen"></span> →</a>
+        </div>
+        <div class="robot-illus reveal" id="robotIllus"></div>
+      </div>
+    </section>
+
+    <!-- eMAKTAB -->
+    <section class="section">
+      <div class="wrap">
+        <div class="sec-head center reveal"><span class="kicker" data-i18n="l.e.kicker"></span><h2 data-i18n="l.e.title"></h2><p class="lead" data-i18n="l.e.sub"></p></div>
+        <div class="em-flow reveal">
+          <div class="emf-node ink">eMaktab<small data-i18n="emaktab.diary"></small></div>
+          <div class="emf-node ink">eMaktab<small data-i18n="emaktab.journal"></small></div>
+          <div class="emf-arrow"><span data-i18n="emaktab.consent"></span></div>
+          <div class="emf-node red" id="emfMain"></div>
+          <div class="emf-items"><span class="chip" data-i18n="emaktab.item.grades"></span><span class="chip" data-i18n="emaktab.item.attendance"></span><span class="chip" data-i18n="emaktab.item.schedule"></span><span class="chip" data-i18n="emaktab.item.homework"></span><span class="chip" data-i18n="emaktab.item.news"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECURITY + ROADMAP -->
+    <section class="section soft" id="security">
+      <div class="wrap split top">
+        <div class="reveal">
+          <span class="kicker" data-i18n="l.s.kicker"></span>
+          <h2 data-i18n="l.s.title"></h2>
+          <ul class="sec-list"><li data-i18n="l.s.1"></li><li data-i18n="l.s.2"></li><li data-i18n="l.s.3"></li><li data-i18n="l.s.4"></li><li data-i18n="l.s.5"></li></ul>
+        </div>
+        <div class="reveal">
+          <span class="kicker" data-i18n="l.rm.kicker"></span>
+          <h2 data-i18n="l.rm.title"></h2>
+          <ol class="roadmap"><li data-i18n="l.rm.1"></li><li data-i18n="l.rm.2"></li><li data-i18n="l.rm.3"></li><li data-i18n="l.rm.4"></li><li data-i18n="l.rm.5"></li><li data-i18n="l.rm.6"></li></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section">
+      <div class="wrap">
+        <div class="cta reveal">
+          <div class="cta-copy">
+            <h2 data-i18n="l.cta.title"></h2>
+            <p data-i18n="l.cta.sub"></p>
+            <div class="hero-cta">
+              <a class="btn btn-primary btn-lg" href="/app"><span data-i18n="l.open"></span> →</a>
+              <button class="btn btn-lg cta-install" id="installBtn" data-i18n="l.install"></button>
+            </div>
+            <p class="ios-hint" id="iosHint" hidden data-i18n="l.installIos"></p>
+          </div>
+          <div class="cta-art" data-mascot="wink:200"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer"><div class="wrap foot-in"><span id="footLogo"></span><span class="muted" data-i18n="l.foot"></span><span class="faint">© 2026</span></div></footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

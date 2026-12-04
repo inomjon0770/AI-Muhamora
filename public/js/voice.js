@@ -1,0 +1,151 @@
+// Muhomor's voice: Gemini speech (natural Uzbek/Russian/English) through the server's /api/tts, or
+// straight from the phone in the Android app (SAAndroid.voice). Long text is spoken in chunks: the
+// first one is short so the voice starts quickly, and the next chunk is fetched while one plays.
+// If the voice service can't be reached, the device's own voice takes over.
+import { native } from './core.js';
+
+const SPEECH_LANG = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
+const cache = new Map(); // "lang|text" -> Promise<audio url>
+let token = 0;
+let audio = null;
+let seq = 0;
+const waits = new Map();
+
+// Android answers through here: { ok, mime, b64 } or { ok: false, message }
+window.__saVoice = (id, res) => {
+  const w = waits.get(id); if (!w) return;
+  waits.delete(id); clearTimeout(w.timer);
+  if (res && res.ok && res.b64) w.ok(`data:${res.mime || 'audio/wav'};base64,${res.b64}`);
+  else w.fail(new Error(res?.message || 'Voice failed'));
+};
+
+export function splitSpeech(text, first = 140, rest = 900) {
+  const sentences = String(text).replace(/\s+/g, ' ').match(/[^.!?…]+[.!?…]*["»”)]*\s*/g) || [String(text)];
+  const out = [];
+  const max = (i) => (i === 0 ? first : rest); // limit for chunk number i
+  for (let s of sentences) {
+    s = s.trim(); if (!s) continue;
+    if (out.length && (out.at(-1) + ' ' + s).length <= max(out.length - 1)) { out[out.length - 1] += ' ' + s; continue; }
+    // a sentence too long for one chunk is cut at a comma or a space
+    while (s.length > max(out.length)) {
+      const lim = max(out.length);
+      const cut = Math.max(s.lastIndexOf(', ', lim), s.lastIndexOf(' ', lim));
+      const at = cut > lim / 3 ? cut + 1 : lim;
+      out.push(s.slice(0, at).trim()); s = s.slice(at).trim();
+    }
+    if (s) out.push(s);
+  }
+  return out;
+}
+
+function fetchVoice(text, lang) {
+  const key = `${lang}|${text}`;
+  if (cache.has(key)) return cache.get(key);
+  let p;
+  if (native?.voice) {
+    p = new Promise((ok, fail) => {
+      const id = 'v' + (++seq);
+      waits.set(id, { ok, fail, timer: setTimeout(() => { waits.delete(id); fail(new Error('Voice timeout')); }, 60_000) });
+      native.voice(text, lang, id);
+    });
+  } else {
+    p = fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang }) })
+      .then((r) => { if (!r.ok) throw new Error('Voice ' + r.status); return r.blob(); })
+      .then((b) => URL.createObjectURL(b));
+  }
+  p.catch(() => cache.delete(key));
+  cache.set(key, p);
+  while (cache.size > 40) { // forget the oldest audio (blob urls free their memory)
+    const [k, old] = cache.entries().next().value;
+    cache.delete(k);
+    old.then((u) => { if (u.startsWith('blob:')) setTimeout(() => URL.revokeObjectURL(u), 60_000); }).catch(() => {});
+  }
+  return p;
+}
+
+function play(url, my) {
+  return new Promise((resolve) => {
+    if (my !== token) { resolve(true); return; }
+    audio = audio || new Audio();
+    audio.onended = () => resolve(true);
+    audio.onerror = () => resolve(false);
+    audio.src = url;
+    audio.play().catch(() => resolve(false));
+  });
+}
+
+// ---------- the device's own voice (fallback) ----------
+function deviceVoice(lang) {
+  const voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+  const want = SPEECH_LANG[lang].slice(0, 2);
+  return voices.find((v) => v.lang?.toLowerCase().startsWith(want))
+    || (lang === 'uz' ? voices.find((v) => v.lang?.toLowerCase().startsWith('tr')) : null) || null;
+}
+function deviceSpeak(chunks, lang, my, onChunk, offset) {
+  if (native?.speak) { onChunk?.(offset); native.speak(chunks.join(' ').slice(0, 3900), SPEECH_LANG[lang]); return Promise.resolve(true); }
+  if (!window.speechSynthesis) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const voice = deviceVoice(lang);
+    let i = 0;
+    const next = () => {
+      if (my !== token || i >= chunks.length) { resolve(true); return; }
+      onChunk?.(offset + i);
+      const u = new SpeechSynthesisUtterance(chunks[i++]);
+      u.lang = SPEECH_LANG[lang]; if (voice) u.voice = voice; u.rate = 0.98;
+      u.onend = next; u.onerror = next;
+      speechSynthesis.speak(u);
+    };
+    speechSynthesis.cancel();
+    next();
+  });
+}
+
+/**
+ * Speak text (a string, or chunks already split). Resolves when finished or stopped.
+ * hooks.onChunk(i, chunks) fires as each chunk starts; hooks.onStart() when sound begins.
+ * Returns { ok, device } — device: true when the fallback voice was used.
+ */
+export async function say(text, lang = 'uz', { onChunk, onStart } = {}) {
+  stopVoice();
+  // still inside the tap: Safari only lets an audio element play later if it played during a tap
+  if (!audio) unlockAudio();
+  const my = ++token;
+  const chunks = Array.isArray(text) ? text : splitSpeech(text);
+  if (!chunks.length) return { ok: true };
+  let started = false;
+  const begin = () => { if (!started) { started = true; onStart?.(); } };
+  let next = fetchVoice(chunks[0], lang);
+  for (let i = 0; i < chunks.length; i++) {
+    let url;
+    try { url = await next; } catch {
+      if (my !== token) return { ok: true };
+      begin();
+      const ok = await deviceSpeak(chunks.slice(i), lang, my, (k) => onChunk?.(k, chunks), i);
+      return { ok, device: true };
+    }
+    if (my !== token) return { ok: true };
+    if (i + 1 < chunks.length) { next = fetchVoice(chunks[i + 1], lang); next.catch(() => {}); }
+    begin();
+    onChunk?.(i, chunks);
+    const ok = await play(url, my);
+    if (my !== token) return { ok: true };
+    if (!ok) { const r = await deviceSpeak(chunks.slice(i), lang, my, (k) => onChunk?.(k, chunks), i); return { ok: r, device: true }; }
+  }
+  return { ok: true };
+}
+
+export function stopVoice() {
+  token++;
+  if (audio) { audio.onended = audio.onerror = null; audio.pause(); }
+  window.speechSynthesis?.cancel();
+  native?.stopSpeaking?.();
+}
+
+export const isSpeaking = () => !!(audio && !audio.paused && !audio.ended);
+
+// a tap unlocks audio on browsers that block sound until the user interacts (robot screen)
+export function unlockAudio() {
+  audio = audio || new Audio();
+  audio.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAwF0AAIC7AAACABAAZGF0YQAAAAA=';
+  audio.play().catch(() => {});
+}

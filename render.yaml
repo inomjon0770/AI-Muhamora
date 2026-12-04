@@ -1,0 +1,15 @@
+# Render Blueprint: a permanent public address (https://<name>.onrender.com) for the site, app and robot link.
+# On render.com: New -> Blueprint -> pick this repository, then paste the Gemini key when asked.
+services:
+  - type: web
+    name: school-assistant-ai
+    runtime: node
+    plan: free
+    buildCommand: echo "no build step"
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false # asked for on the first deploy; never stored in the repository
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

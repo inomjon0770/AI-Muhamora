@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">School AI</string>
+    <string name="server_title">Server manzili</string>
+    <string name="server_msg">Robot bilan ishlash uchun maktab serveri manzili. Kompyuterda “node server.js” ni ishga tushiring va server oynasida koʻrsatilgan manzilni kiriting. AI va ilovaning qolgan qismi serversiz ishlaydi.</string>
+    <string name="connect">Ulanish</string>
+    <string name="save">Saqlash</string>
+    <string name="cancel">Bekor qilish</string>
+    <string name="offline_title">Serverga ulanib boʻlmadi</string>
+    <string name="offline_text">Kompyuterda server ishlayotganini va telefon oʻsha Wi‑Fi tarmogʻida ekanini tekshiring.</string>
+    <string name="retry">Qayta urinish</string>
+    <string name="change_server">Manzilni oʻzgartirish</string>
+    <string name="saved_to">Saqlandi: Download/%1$s</string>
+    <string name="save_failed">Faylni saqlab boʻlmadi</string>
+    <string name="no_tts">Bu telefonda ovoz chiqarib oʻqish (TTS) mavjud emas</string>
+    <string name="no_speech">Bu telefonda ovozli kiritish mavjud emas</string>
+    <string name="speak_now">Gapiring…</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_title">Server address</string>
+    <string name="server_msg">The school server address, used for the robot. Run “node server.js” on the computer and enter the address shown in its window. AI and the rest of the app work without it.</string>
+    <string name="connect">Connect</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="offline_title">Can’t reach the server</string>
+    <string name="offline_text">Check that the server is running on the computer and the phone is on the same Wi‑Fi.</string>
+    <string name="retry">Try again</string>
+    <string name="change_server">Change address</string>
+    <string name="saved_to">Saved: Download/%1$s</string>
+    <string name="save_failed">Couldn’t save the file</string>
+    <string name="no_tts">Read-aloud (text-to-speech) isn’t available on this phone</string>
+    <string name="no_speech">Voice input isn’t available on this phone</string>
+    <string name="speak_now">Speak now…</string>
+</resources>

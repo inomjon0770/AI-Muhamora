@@ -1,0 +1,21 @@
+{
+  "name": "School Assistant AI",
+  "short_name": "School AI",
+  "description": "Grades, schedule, homework and the Muhomor AI tutor — connected to eMaktab.",
+  "start_url": "/app#/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0d",
+  "theme_color": "#e5262e",
+  "lang": "uz",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "AI", "url": "/app#/ai" },
+    { "name": "Diary", "url": "/app#/diary" },
+    { "name": "Robot", "url": "/app#/robot" }
+  ]
+}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_title">Адрес сервера</string>
+    <string name="server_msg">Адрес школьного сервера для работы с роботом. Запустите «node server.js» на компьютере и введите адрес из окна сервера. ИИ и остальное приложение работают без сервера.</string>
+    <string name="connect">Подключить</string>
+    <string name="save">Сохранить</string>
+    <string name="cancel">Отмена</string>
+    <string name="offline_title">Не удалось подключиться к серверу</string>
+    <string name="offline_text">Проверьте, что сервер запущен на компьютере и телефон в той же сети Wi‑Fi.</string>
+    <string name="retry">Повторить</string>
+    <string name="change_server">Изменить адрес</string>
+    <string name="saved_to">Сохранено: Download/%1$s</string>
+    <string name="save_failed">Не удалось сохранить файл</string>
+    <string name="no_tts">Озвучивание текста (TTS) на этом телефоне недоступно</string>
+    <string name="no_speech">Голосовой ввод на этом телефоне недоступен</string>
+    <string name="speak_now">Говорите…</string>
+</resources>

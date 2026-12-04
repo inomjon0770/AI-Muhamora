@@ -1,0 +1,7 @@
+.env
+node_modules/
+android/build/
+android/*.keystore
+*.apk
+_old/
+.vscode/
